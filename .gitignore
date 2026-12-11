@@ -1,0 +1,28 @@
+# Backend build files
+backend/target/
+
+# Old duplicate backend
+backend copy/
+
+# Frontend dependencies and build
+frontend/node_modules/
+frontend/dist/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+
+# IDE and logs
+.idea/
+.vscode/
+*.log
+
+# Old Docker configuration
+docker-compose.yml
