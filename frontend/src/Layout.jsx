@@ -45,6 +45,9 @@ export default function Layout() {
             </NavLink>
           ))}
         </nav>
+
+      
+
         <div className="sidebar-foot">
           <div className="user-name">{user?.name}</div>
           <div className="user-role">{user?.email}</div>
@@ -63,6 +66,12 @@ export default function Layout() {
         </div>
         <Outlet />
       </main>
+
+      <div className="mobile-signout">
+        <button className="link-btn" onClick={signOut}>
+          Sign out
+        </button>
+      </div>
 
       {shell.form?.kind === "tx" && (
         <TransactionForm key={`tx-${shell.form.item?.id ?? "new"}-${shell.form.type}`}
