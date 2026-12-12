@@ -123,22 +123,33 @@ export function TransactionForm({ type: startType, item, onClose }) {
 export function BudgetForm({ item, onClose }) {
   const shell = useShell();
   const editing = Boolean(item);
-  // Categories that already have a budget are hidden when creating a new one.
+  // Categories used by other budgets are hidden when creating or editing.
   const [used, setUsed] = useState(null);
-  const available = editing ? [item.category] : CATEGORIES.EXPENSE.filter((c) => !(used ?? []).includes(c));
   const [category, setCategory] = useState(item?.category ?? "");
 
+  const available = used === null
+    ? (editing ? [item.category] : CATEGORIES.EXPENSE)
+    : CATEGORIES.EXPENSE.filter(
+        (c) => c === item?.category || !used.includes(c)
+      );
+
   useEffect(() => {
-    if (editing) return;
     api.listBudgets()
       .then((list) => {
-        const taken = list.map((b) => b.category);
+        const taken = list
+          .filter((b) => !editing || b.id !== item.id)
+          .map((b) => b.category);
+
         setUsed(taken);
-        const first = CATEGORIES.EXPENSE.find((c) => !taken.includes(c));
-        setCategory(first ?? "");
+
+        if (!editing) {
+          const first = CATEGORIES.EXPENSE.find((c) => !taken.includes(c));
+          setCategory(first ?? "");
+        }
       })
       .catch(() => setUsed([]));
-  }, [editing]);
+  }, [editing, item?.id]);
+
   const [limit, setLimit] = useState(item ? groupDigits(String(item.monthlyLimit)) : "");
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
@@ -176,7 +187,7 @@ export function BudgetForm({ item, onClose }) {
       <form onSubmit={submit} noValidate>
         <div className="field">
           <label htmlFor="b-cat">Budget category</label>
-          <select id="b-cat" value={category} disabled={editing} onChange={(e) => setCategory(e.target.value)}>
+          <select id="b-cat" value={category} onChange={(e) => setCategory(e.target.value)}>
             {available.length === 0 && <option value="">All categories have a budget</option>}
             {available.map((c) => <option key={c}>{c}</option>)}
           </select>
