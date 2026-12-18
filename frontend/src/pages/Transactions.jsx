@@ -110,8 +110,8 @@ export function TransactionRow({ t, onEdit, onDelete, selectable = false, select
           {isIncome ? "+" : "−"} {money(t.amount)}
         </div>
         <div className="tx-item-actions">
-          <button className="btn btn-ghost btn-icon" onClick={() => onEdit(t)} aria-label={`Edit ${t.title}`} title="Edit"><PencilIcon /></button>
-          <button className="btn btn-ghost btn-danger btn-icon" onClick={() => onDelete(t)} aria-label={`Delete ${t.title}`} title="Delete"><TrashIcon /></button>
+          <button className="btn btn-ghost btn-icon" onClick={() => onEdit(t)} aria-label={`Edit ${t.title}`} data-tooltip="Edit transaction"><PencilIcon /></button>
+          <button className="btn btn-ghost btn-danger btn-icon" onClick={() => onDelete(t)} aria-label={`Delete ${t.title}`} data-tooltip="Delete transaction"><TrashIcon /></button>
         </div>
       </div>
     </div>

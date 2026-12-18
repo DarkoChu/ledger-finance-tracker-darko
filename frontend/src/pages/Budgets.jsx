@@ -129,8 +129,8 @@ export default function Budgets() {
                     </div>
                     <div className="budget-foot">
                       <span className="row-actions-inline">
-                        <button className="btn btn-ghost btn-icon" onClick={() => shell.openBudget(b)} aria-label={`Edit ${budgetName(b)} budget`} title="Edit"><PencilIcon /></button>
-                        <button className="btn btn-ghost btn-danger btn-icon" onClick={() => remove(b)} aria-label={`Remove ${budgetName(b)} budget`} title="Remove"><TrashIcon /></button>
+                        <button className="btn btn-ghost btn-icon" onClick={() => shell.openBudget(b)} aria-label={`Edit ${budgetName(b)} budget`} data-tooltip="Edit budget"><PencilIcon /></button>
+                        <button className="btn btn-ghost btn-danger btn-icon" onClick={() => remove(b)} aria-label={`Remove ${budgetName(b)} budget`} data-tooltip="Remove budget"><TrashIcon /></button>
                       </span>
                     </div>
                   </div>

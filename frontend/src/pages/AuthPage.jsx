@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth.jsx";
+import Brand from "../Brand.jsx";
 import { ApiError } from "../api.js";
 
 export default function AuthPage({ mode }) {
@@ -40,7 +41,7 @@ export default function AuthPage({ mode }) {
   return (
     <div className="auth-wrap">
       <div className="auth-card card">
-        <div className="brand"><span className="brand-mark">L</span> Ledger</div>
+        <Brand />
         <h1>{isRegister ? "Create your account" : "Welcome back"}</h1>
         <p className="sub">
           {isRegister ? "Track income, expenses and budgets in one place." : "Sign in to see your money."}

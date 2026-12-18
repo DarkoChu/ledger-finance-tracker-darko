@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 const ACCENT_KEY = "ledger.accent";
+const SIDEBAR_KEY = "ledger.sidebarExpanded";
 
 // Each accent has a light and dark variant so button text stays readable.
 export const ACCENTS = [
@@ -63,6 +64,9 @@ function applyAccent(id) {
 }
 
 export function SettingsProvider({ children }) {
+  const [sidebarExpanded, setSidebarExpandedState] = useState(() => {
+    try { return localStorage.getItem(SIDEBAR_KEY) === "true"; } catch { return false; }
+  });
   const [accent, setAccentState] = useState(() => {
     try { return localStorage.getItem(ACCENT_KEY) ?? "emerald"; } catch { return "emerald"; }
   });
@@ -80,7 +84,12 @@ export function SettingsProvider({ children }) {
     try { localStorage.setItem(ACCENT_KEY, id); } catch { /* storage unavailable */ }
   }, []);
 
-  const value = useMemo(() => ({ accent, setAccent }), [accent, setAccent]);
+  const setSidebarExpanded = useCallback((expanded) => {
+    setSidebarExpandedState(expanded);
+    try { localStorage.setItem(SIDEBAR_KEY, String(expanded)); } catch { /* storage unavailable */ }
+  }, []);
+
+  const value = useMemo(() => ({ accent, setAccent, sidebarExpanded, setSidebarExpanded }), [accent, setAccent, sidebarExpanded, setSidebarExpanded]);
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;
 }
 

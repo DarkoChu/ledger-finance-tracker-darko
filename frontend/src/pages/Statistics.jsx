@@ -334,7 +334,7 @@ export default function Statistics() {
               </div>
               <div className="weekday-chart">
                 {analytics.weekdaySpend.map((w) => (
-                  <div className="wd-col" key={w.label} title={`${w.label}: ${money(w.amount)} (${w.count} entries)`}>
+                  <div className="wd-col" key={w.label} data-tooltip={`${w.label}: ${money(w.amount)} (${w.count} entries)`}>
                     <div className="wd-amount muted num">{w.amount > 0 ? money(w.amount).replace("Rp ", "") : "0"}</div>
                     <div className="wd-track">
                       <div className="wd-bar" style={{ height: `${Math.max(w.amount ? 6 : 0, (w.amount / maxWeekday) * 100)}%` }} />

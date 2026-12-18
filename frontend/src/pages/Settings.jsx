@@ -4,7 +4,7 @@ import { useAuth } from "../auth.jsx";
 import { api } from "../api.js";
 
 export default function Settings() {
-  const { accent, setAccent } = useSettings();
+  const { accent, setAccent, sidebarExpanded, setSidebarExpanded } = useSettings();
   const { user, updateUser } = useAuth();
   const [name, setName] = useState(user?.name ?? "");
   const [email, setEmail] = useState(user?.email ?? "");
@@ -72,6 +72,11 @@ export default function Settings() {
           {passwordMessage && <div className="settings-success" role="status">{passwordMessage}</div>}
           <button className="btn btn-primary btn-sm" disabled={passwordBusy}>{passwordBusy ? "Updating…" : "Update password"}</button>
         </form>
+      </div>
+
+      <div className="card settings-card">
+        <div className="card-head"><div><h2>Sidebar</h2><p>Choose a compact icon rail or the full navigation layout.</p></div></div>
+        <label className="sidebar-setting"><span><strong>Show navigation labels</strong><small>Restore the expanded sidebar design.</small></span><input type="checkbox" checked={sidebarExpanded} onChange={(event) => setSidebarExpanded(event.target.checked)} /></label>
       </div>
 
       <div className="card settings-card">
