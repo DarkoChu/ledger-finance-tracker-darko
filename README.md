@@ -1,5 +1,18 @@
 # Ledger
 
+## Experimental branch compared with `main`
+
+The `animejs-experimental` branch keeps Ledger's finance features and API, while giving the frontend a distinct animated, glassy Wii U/3DS inspired look.
+
+- Adds Anime.js route entrance motion and animated chart bars, with reduced-motion support.
+- Replaces the plain wordmark with a custom animated glass ledger logo used on the app and authentication screens.
+- Reworks the interface with translucent panels, layered ocean waves, and accent-aware highlights.
+- Adds a compact icon-only sidebar with custom hover/focus tooltips and a signed-in account initial. Settings can switch back to the expanded sidebar.
+- Includes the Utendo regular and bold font files locally and applies them across the interface.
+- Adds custom glass tooltips and adjusts the Settings layout for the new visual style.
+
+These changes are frontend presentation and preference changes; the backend API, data model, and finance workflows are unchanged from `main`.
+
 ### Developer guide
 
 Ledger is a full stack personal finance application. The React client talks to a Spring Boot REST API, which authenticates requests and stores account, transaction, and budget documents in MongoDB.
@@ -36,7 +49,7 @@ All amounts are whole Indonesian rupiah (IDR). Authentication uses JWTs; passwor
         ├── auth.jsx            Authentication state and token lifecycle
         ├── forms.jsx           Transaction and budget forms
         ├── shell.jsx           Shared forms, refresh state, and notifications
-        ├── settings.jsx        Browser accent preference
+        ├── settings.jsx        Browser accent and sidebar preferences
         └── styles.css          Shared and responsive styles
 ```
 
