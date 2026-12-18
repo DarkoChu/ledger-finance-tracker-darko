@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../api.js";
 import { useShell } from "../shell.jsx";
-import { BarChart, ChartLegend, LineChart, PeriodTabs, ProgressBar, Empty } from "../ui.jsx";
+import { BarChart, ChartLegend, LineChart, PeriodTabs, Empty } from "../ui.jsx";
 import { PERIOD_LABELS, colorFor, fmtDate, fmtRange, money, signedMoney } from "../format.js";
 
 const PERIOD_OPTIONS = [
@@ -209,27 +209,35 @@ export default function Statistics() {
         <div className="card">
           <div className="card-head">
             <div>
-              <h2>Expenses by category</h2>
-              <p>{summary.categories.length ? `${summary.categories.length} active categories` : "No expenses in this period"}</p>
+              <h2>Spending mix</h2>
+              <p>{summary.categories.length ? `How ${money(summary.expense)} is split across categories` : "No expenses in this period"}</p>
             </div>
           </div>
           {summary.categories.length === 0 ? (
             <Empty title="No category data">Expenses recorded in this period will appear here.</Empty>
-          ) : summary.categories.map((c) => {
-            const share = summary.expense ? (c.amount / summary.expense) * 100 : 0;
+          ) : (() => {
+            let angle = 0;
+            const stops = summary.categories.map((c) => {
+              const start = angle;
+              angle += (c.amount / summary.expense) * 360;
+              return `${colorFor(c.category)} ${start}deg ${angle}deg`;
+            }).join(", ");
             return (
-              <div className="progress-item" key={c.category}>
-                <div className="progress-top">
-                  <span className="cat-name">
-                    <span className="dot" style={{ background: colorFor(c.category) }} />{c.category}
-                  </span>
-                  <span className="muted num">{money(c.amount)} · {Math.round(share)}%</span>
+              <div className="spending-mix">
+                <div className="spending-pie" role="img" aria-label={`Expense breakdown by category: ${summary.categories.map((c) => `${c.category} ${Math.round(c.amount / summary.expense * 100)} percent`).join(", ")}`} style={{ background: `conic-gradient(${stops})` }}>
+                  <div className="spending-pie-center"><span className="muted">Expenses</span><strong className="num">{money(summary.expense)}</strong></div>
                 </div>
-                <ProgressBar percent={share} color={colorFor(c.category)}
-                  tip={<><span>{c.category}</span><strong className="num">{money(c.amount)} · {Math.round(share)}%</strong></>} />
+                <div className="spending-legend">
+                  {summary.categories.map((c) => (
+                    <div className="spending-legend-row" key={c.category}>
+                      <span className="cat-name"><span className="dot" style={{ background: colorFor(c.category) }} />{c.category}</span>
+                      <span className="muted num">{Math.round(c.amount / summary.expense * 100)}% <strong>{money(c.amount)}</strong></span>
+                    </div>
+                  ))}
+                </div>
               </div>
             );
-          })}
+          })()}
         </div>
 
         <div className="card">

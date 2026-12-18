@@ -87,9 +87,10 @@ export default function Overview() {
             <strong className="money-highlight num">{money(net)}</strong> this period
           </div>
         </div>
-        <div className="card stat-balance">
-          <div className="stat-label">Savings</div>
-          <div className="stat-value num">{money(summary.moneyLeft)}</div>
+        <div className={`card stat-balance ${summary.moneyLeft < 0 ? "debt-balance" : ""}`}>
+          <div className="stat-label">{summary.moneyLeft < 0 ? "Debt balance" : "Savings"}</div>
+          <div className="stat-value num">{summary.moneyLeft < 0 ? `−${money(summary.moneyLeft)}` : money(summary.moneyLeft)}</div>
+          {summary.moneyLeft < 0 && <div className="stat-sub debt-caption">Expenses exceed recorded income</div>}
           <div className="stat-sub balance-popup-wrap" ref={popupRef}>
             <button className="balance-popup-trigger" aria-expanded={showRecent}
               onClick={() => setShowRecent((v) => !v)}>

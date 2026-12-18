@@ -64,6 +64,8 @@ export const api = {
   register: (body) => request("/auth/register", { method: "POST", body }),
   login: (body) => request("/auth/login", { method: "POST", body }),
   me: () => request("/auth/me"),
+  updateProfile: (body) => request("/auth/me", { method: "PUT", body }),
+  changePassword: (body) => request("/auth/password", { method: "PUT", body }),
 
   summary: (period) => request(`/summary${qs({ period })}`),
 

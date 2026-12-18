@@ -149,7 +149,7 @@ Example transaction payload:
 }
 ```
 
-Expense creation and updates are rejected when the account's remaining balance is insufficient. Budget categories must be valid expense categories; `displayName` is optional and is used only as the UI label.
+Expenses may exceed recorded income, leaving a negative balance that appears as debt on the Overview. New income offsets that negative balance. Budget categories must be valid expense categories; `displayName` is optional and is used only as the UI label.
 
 ## Application areas
 

@@ -82,11 +82,12 @@ function exportTransactionsCsv(rows) {
 }
 
 /** One transaction row, shared by Overview and Transactions. */
-export function TransactionRow({ t, onEdit, onDelete }) {
+export function TransactionRow({ t, onEdit, onDelete, selectable = false, selected = false, onToggleSelect }) {
   const isIncome = t.type === "INCOME";
   return (
     <div className="tx-item">
       <div className="tx-item-left">
+        {selectable && <input className="tx-select-check" type="checkbox" checked={selected} onChange={() => onToggleSelect(t.id)} aria-label={`Select ${t.title}`} />}
         <span className={`tx-dir ${isIncome ? "in" : "out"}`} aria-hidden="true">
           {isIncome ? "↙" : "↗"}
         </span>
@@ -127,6 +128,8 @@ export default function Transactions() {
   const [q, setQ] = useState("");
   const [items, setItems] = useState(null);
   const [error, setError] = useState("");
+  const [selectedIds, setSelectedIds] = useState(() => new Set());
+  const [deletingSelected, setDeletingSelected] = useState(false);
 
   // Debounce the search box so the API is not called on every keystroke.
   useEffect(() => {
@@ -159,6 +162,8 @@ export default function Transactions() {
     const filtered = category === "all" ? items : items.filter((t) => t.category === category);
     return sortTransactions(filtered, sort);
   }, [items, category, sort]);
+
+  useEffect(() => { setSelectedIds(new Set()); }, [period, type, category, sort, q]);
 
   const stats = useMemo(() => {
     const list = visibleItems || [];
@@ -217,6 +222,34 @@ export default function Transactions() {
     } catch (err) {
       shell.notify(err instanceof ApiError ? err.message : "Could not delete.");
     }
+  };
+
+  const toggleSelected = (id) => setSelectedIds((current) => {
+    const next = new Set(current);
+    if (next.has(id)) next.delete(id); else next.add(id);
+    return next;
+  });
+  const allVisibleSelected = Boolean(visibleItems?.length) && visibleItems.every((t) => selectedIds.has(t.id));
+  const toggleSelectVisible = () => setSelectedIds((current) => {
+    const next = new Set(current);
+    if (allVisibleSelected) visibleItems.forEach((t) => next.delete(t.id));
+    else visibleItems?.forEach((t) => next.add(t.id));
+    return next;
+  });
+  const deleteSelected = async () => {
+    const targets = (visibleItems || []).filter((t) => selectedIds.has(t.id));
+    if (!targets.length || !window.confirm(`Delete ${targets.length} selected transaction${targets.length === 1 ? "" : "s"}? This cannot be undone.`)) return;
+    setDeletingSelected(true);
+    const results = await Promise.allSettled(targets.map((t) => api.deleteTransaction(t.id)));
+    const deletedIds = new Set(targets.filter((_, i) => results[i].status === "fulfilled").map((t) => t.id));
+    if (deletedIds.size) {
+      setItems((current) => current?.filter((t) => !deletedIds.has(t.id)) ?? current);
+      setSelectedIds((current) => new Set([...current].filter((id) => !deletedIds.has(id))));
+      shell.refresh();
+    }
+    const failed = results.length - deletedIds.size;
+    shell.notify(failed ? `${deletedIds.size} deleted; ${failed} could not be deleted` : `${deletedIds.size} transaction${deletedIds.size === 1 ? "" : "s"} deleted`);
+    setDeletingSelected(false);
   };
 
   const handleExport = () => {
@@ -286,6 +319,12 @@ export default function Transactions() {
           </select>
         </div>
         <div className="tx-period-row">
+          {visibleItems?.length > 0 && (
+            <div className="tx-selection-tools">
+              <label className="tx-select-all"><input type="checkbox" checked={allVisibleSelected} onChange={toggleSelectVisible} aria-label="Select all visible transactions" /> Select all</label>
+              {selectedIds.size > 0 && <><span className="muted">{selectedIds.size} selected</span><button type="button" className="btn btn-danger btn-sm" disabled={deletingSelected} onClick={deleteSelected}><TrashIcon />{deletingSelected ? "Deleting…" : "Delete selected"}</button></>}
+            </div>
+          )}
           <PeriodTabs label="Transaction period" value={period} onChange={setPeriod} options={PERIOD_OPTIONS} />
           {hasFilters && (
             <button type="button" className="btn btn-ghost btn-sm" onClick={clearFilters}>
@@ -318,7 +357,8 @@ export default function Transactions() {
                   <div className="tx-items">
                     {group.items.map((t) => (
                       <TransactionRow key={t.id} t={t}
-                        onEdit={(item) => shell.openTransaction(item.type, item)} onDelete={remove} />
+                        onEdit={(item) => shell.openTransaction(item.type, item)} onDelete={remove}
+                        selectable selected={selectedIds.has(t.id)} onToggleSelect={toggleSelected} />
                     ))}
                   </div>
                 </div>
@@ -330,7 +370,8 @@ export default function Transactions() {
             <div className="tx-items">
               {visibleItems.map((t) => (
                 <TransactionRow key={t.id} t={t}
-                  onEdit={(item) => shell.openTransaction(item.type, item)} onDelete={remove} />
+                  onEdit={(item) => shell.openTransaction(item.type, item)} onDelete={remove}
+                  selectable selected={selectedIds.has(t.id)} onToggleSelect={toggleSelected} />
               ))}
             </div>
           )}

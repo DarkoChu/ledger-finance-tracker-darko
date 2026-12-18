@@ -28,6 +28,14 @@ public class AuthController {
 
     public record LoginRequest(@NotBlank @Email String email, @NotBlank String password) {}
 
+    public record ProfileRequest(
+            @NotBlank @Size(max = 80) String name,
+            @NotBlank @Email @Size(max = 160) String email) {}
+
+    public record PasswordRequest(
+            @NotBlank String currentPassword,
+            @NotBlank @Size(min = 8, max = 72, message = "Use at least 8 characters.") String newPassword) {}
+
     public record UserView(String id, String name, String email) {}
 
     public record AuthResponse(String token, UserView user) {}
@@ -81,6 +89,31 @@ public class AuthController {
     @GetMapping("/me")
     public UserView me(@AuthenticationPrincipal String userId) {
         return view(users.findById(userId).orElseThrow(this::invalidCredentials));
+    }
+
+    @PutMapping("/me")
+    public UserView updateProfile(@AuthenticationPrincipal String userId,
+                                  @Valid @RequestBody ProfileRequest req) {
+        User user = users.findById(userId).orElseThrow(this::invalidCredentials);
+        String email = req.email().trim().toLowerCase(Locale.ROOT);
+        users.findByEmailIgnoreCase(email).filter(existing -> !existing.getId().equals(userId))
+                .ifPresent(existing -> { throw new ResponseStatusException(HttpStatus.CONFLICT,
+                        "An account with this email already exists."); });
+        user.setName(req.name().trim());
+        user.setEmail(email);
+        return view(users.save(user));
+    }
+
+    @PutMapping("/password")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void changePassword(@AuthenticationPrincipal String userId,
+                               @Valid @RequestBody PasswordRequest req) {
+        User user = users.findById(userId).orElseThrow(this::invalidCredentials);
+        if (!encoder.matches(req.currentPassword(), user.getPasswordHash())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Current password is incorrect.");
+        }
+        user.setPasswordHash(encoder.encode(req.newPassword()));
+        users.save(user);
     }
 
     private ResponseStatusException invalidCredentials() {

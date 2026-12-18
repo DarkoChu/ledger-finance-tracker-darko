@@ -63,7 +63,7 @@ export function TransactionForm({ type: startType, item, onClose }) {
   const heading = editing ? "Edit transaction" : "Add transaction";
 
   return (
-    <Modal title={heading} subtitle="Record an income or expense to keep your finances up to date." onClose={onClose}>
+    <Modal title={heading} subtitle="Record income and expenses. Expenses can exceed your balance and appear as debt on the overview." onClose={onClose}>
       <form onSubmit={submit} noValidate>
         <div className="field">
           <span className="label">Transaction type</span>

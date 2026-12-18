@@ -92,8 +92,6 @@ public class TransactionController {
             @Valid @RequestBody TransactionRequest req) {
 
         validateCategory(req);
-        validateExpenseBalance(userId, req, null);
-
         Transaction t = transactions.save(new Transaction(
                 userId,
                 req.type(),
@@ -116,8 +114,6 @@ public class TransactionController {
         validateCategory(req);
 
         Transaction t = owned(id, userId);
-        validateExpenseBalance(userId, req, t);
-
         t.update(
                 req.type(),
                 req.title().trim(),
@@ -137,44 +133,6 @@ public class TransactionController {
             @PathVariable String id) {
 
         transactions.delete(owned(id, userId));
-    }
-
-    private void validateExpenseBalance(
-            String userId,
-            TransactionRequest req,
-            Transaction existing) {
-
-        if (req.type() != TransactionType.EXPENSE) {
-            return;
-        }
-
-        List<Transaction> all =
-                transactions.findByUserIdOrderByTxDateDescIdDesc(userId);
-
-        // Exclude the old transaction when editing.
-        // This prevents its amount from being counted twice.
-        long totalIncome = all.stream()
-                .filter(t -> existing == null
-                        || !t.getId().equals(existing.getId()))
-                .filter(t -> t.getType() == TransactionType.INCOME)
-                .mapToLong(Transaction::getAmount)
-                .sum();
-
-        long totalExpense = all.stream()
-                .filter(t -> existing == null
-                        || !t.getId().equals(existing.getId()))
-                .filter(t -> t.getType() == TransactionType.EXPENSE)
-                .mapToLong(Transaction::getAmount)
-                .sum();
-
-        long moneyLeft = totalIncome - totalExpense;
-
-        if (req.amount() > moneyLeft) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Insufficient balance. You don't have enough money left for this expense."
-            );
-        }
     }
 
     private Transaction owned(String id, String userId) {
